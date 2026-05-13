@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VectifyMe — AI Vectorization for Print Professionals</title>
+  <meta name="description" content="Turn any image into a print-ready vector in seconds. Built for screen printers, DTF, DTG, and embroidery. Join the early access waitlist." />
+  <meta property="og:title" content="VectifyMe — AI Vectorization for Print Professionals" />
+  <meta property="og:description" content="Turn any image into a print-ready vector in seconds. Join the early access waitlist." />
+  <meta property="og:url" content="https://vectifyme.com" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --paper:   #faf9f6;
+      --paper-2: #f3f1ec;
+      --ink:     #2d2d2d;
+      --ink-light: #6b6b6b;
+      --blue:    #3b82f6;
+      --blue-dark: #2563eb;
+      --gold:    #d4af37;
+      --gold-light: #e8d06a;
+      --warm:    #c8793a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    /* ── Layout ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 2rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--ink);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-mark svg { width: 20px; height: 20px; }
+
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--gold);
+      color: var(--ink);
+      padding: 0.25rem 0.75rem;
+      border-radius: 100px;
+    }
+
+    /* ── Hero ── */
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem 4rem;
+      text-align: center;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--warm);
+      margin-bottom: 1.25rem;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.1s;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      max-width: 720px;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.2s;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--blue);
+    }
+
+    .sub {
+      font-size: 1.05rem;
+      font-weight: 300;
+      line-height: 1.65;
+      color: var(--ink-light);
+      max-width: 520px;
+      margin-bottom: 0.75rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.35s;
+    }
+
+    .bonus-callout {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 0.6rem 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #92400e;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.45s;
+    }
+
+    .bonus-callout span { font-size: 1rem; }
+
+    /* ── Form ── */
+    .form-wrap {
+      width: 100%;
+      max-width: 480px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.55s;
+    }
+
+    .form-card {
+      background: #fff;
+      border: 1px solid #e8e5de;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 24px rgba(45, 45, 45, 0.07), 0 1px 4px rgba(45,45,45,0.04);
+    }
+
+    .form-card label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 0.4rem;
+      text-align: left;
+    }
+
+    .form-card input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid #e0ddd6;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--paper);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 1rem;
+    }
+
+    .form-card input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-card input::placeholder { color: #b0aca3; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.85rem 1.5rem;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .submit-btn:hover { background: #1a1a1a; transform: translateY(-1px); }
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .privacy-note {
+      font-size: 0.72rem;
+      color: #b0aca3;
+      margin-top: 0.85rem;
+      text-align: center;
+    }
+
+    /* ── Success state ── */
+    .success-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1.5rem;
+    }
+
+    .success-icon {
+      width: 52px;
+      height: 52px;
+      background: #f0fdf4;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .success-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .success-sub {
+      font-size: 0.88rem;
+      color: var(--ink-light);
+      line-height: 1.6;
+      text-align: center;
+      max-width: 340px;
+    }
+
+    /* ── Divider row ── */
+    .divider-row {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin: 2.5rem 0 2rem;
+      max-width: 480px;
+      width: 100%;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.65s;
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: #e0ddd6;
+    }
+
+    .divider-text {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #c0bdb5;
+      white-space: nowrap;
+    }
+
+    /* ── Proof chips ── */
+    .proof-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+      max-width: 520px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.75s;
+    }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      color: var(--ink-light);
+      background: var(--paper-2);
+      border: 1px solid #e0ddd6;
+      border-radius: 100px;
+      padding: 0.35rem 0.85rem;
+    }
+
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* ── Footer ── */
+    footer {
+      padding: 1.5rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      border-top: 1px solid #e8e5de;
+    }
+
+    .footer-copy {
+      font-size: 0.75rem;
+      color: #b0aca3;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .footer-links a {
+      font-size: 0.75rem;
+      color: #b0aca3;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--ink-light); }
+
+    /* ── Decorative background shapes ── */
+    .bg-shapes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+    }
+
+    .shape-1 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, #d4af3722 0%, transparent 70%);
+      top: -100px;
+      right: -100px;
+    }
+
+    .shape-2 {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #3b82f618 0%, transparent 70%);
+      bottom: 0;
+      left: -80px;
+    }
+
+    /* ── Error state ── */
+    .error-msg {
+      display: none;
+      font-size: 0.8rem;
+      color: #dc2626;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 0.5rem 0.75rem;
+      margin-top: 0.5rem;
+      text-align: left;
+    }
+
+    /* ── Spinner ── */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── Mobile ── */
+    @media (max-width: 600px) {
+      header { padding: 1.25rem 1.25rem; }
+      footer { padding: 1.25rem; flex-direction: column; align-items: center; text-align: center; }
+      .form-card { padding: 1.5rem 1.25rem; }
+      .badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+  </div>
+
+  <div class="page">
+    <!-- Header -->
+    <header>
+      <a href="/" class="logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 10 L8 5 L13 10 L8 15 Z" fill="#d4af37"/>
+            <path d="M9 10 L14 5 L17 8 L12 13 Z" fill="white" opacity="0.8"/>
+          </svg>
+        </div>
+        <span class="logo-text">VectifyMe</span>
+      </a>
+      <span class="badge">Early Access</span>
+    </header>
+
+    <!-- Main -->
+    <main>
+      <p class="eyebrow">For Screen Printers · DTF · DTG · Embroidery</p>
+
+      <h1>Turn any image into a<br/><em>print-ready vector</em><br/>in seconds</h1>
+
+      <p class="sub">
+        AI-powered vectorization with a built-in designer — no Illustrator required.
+        Built specifically for the print industry.
+      </p>
+
+      <div class="bonus-callout">
+        <span>🎁</span>
+        Join the waitlist and get our <strong>free bonus pack</strong> when we launch
+      </div>
+
+      <!-- Form card -->
+      <div class="form-wrap">
+        <div class="form-card">
+
+          <!-- Default form state -->
+          <div id="form-state">
+            <label for="name-input">First name</label>
+            <input
+              id="name-input"
+              type="text"
+              placeholder="Travis"
+              autocomplete="given-name"
+            />
+
+            <label for="email-input">Email address <span style="color:#dc2626">*</span></label>
+            <input
+              id="email-input"
+              type="email"
+              placeholder="you@yourshop.com"
+              autocomplete="email"
+              required
+            />
+
+            <div class="error-msg" id="error-msg"></div>
+
+            <button class="submit-btn" id="submit-btn" onclick="handleSubmit()">
+              <span id="btn-text">Join the Waitlist</span>
+              <div class="spinner" id="spinner"></div>
+            </button>
+
+            <p class="privacy-note">No spam. Unsubscribe anytime. We'll only email you about VectifyMe.</p>
+          </div>
+
+          <!-- Success state -->
+          <div class="success-state" id="success-state">
+            <div class="success-icon">🎉</div>
+            <p class="success-title">You're on the list!</p>
+            <p class="success-sub">
+              We'll send your <strong>bonus pack</strong> as soon as we launch.
+              Keep an eye on <strong id="success-email"></strong> — we'll be in touch soon.
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Divider + proof chips -->
+      <div class="divider-row">
+        <div class="divider-line"></div>
+        <span class="divider-text">Why VectifyMe</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="proof-chips">
+        <div class="chip"><div class="chip-dot"></div>AI vectorization in seconds</div>
+        <div class="chip"><div class="chip-dot"></div>Built-in color editor</div>
+        <div class="chip"><div class="chip-dot"></div>SVG · PDF · PNG export</div>
+        <div class="chip"><div class="chip-dot"></div>Full commercial rights</div>
+        <div class="chip"><div class="chip-dot"></div>No software to install</div>
+        <div class="chip"><div class="chip-dot"></div>Free tier available</div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <span class="footer-copy">© 2026 VectifyMe. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="https://app.vectifyme.com/privacy">Privacy</a>
+        <a href="https://app.vectifyme.com/terms">Terms</a>
+        <a href="mailto:support@vectifyme.com">Contact</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://zxwdiabamohokoyanpln.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4d2RpYWJhbW9ob2tveWFucGxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ1MDQwNjEsImV4cCI6MjA4MDA4MDA2MX0.KcwRWipGx9sX_WAW6PJisQ2mp0T3MJoZxKez_QSB_yk';
+
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function clearError() {
+      const el = document.getElementById('error-msg');
+      el.style.display = 'none';
+    }
+
+    function setLoading(loading) {
+      const btn = document.getElementById('submit-btn');
+      const txt = document.getElementById('btn-text');
+      const spinner = document.getElementById('spinner');
+      btn.disabled = loading;
+      txt.style.display = loading ? 'none' : 'inline';
+      spinner.style.display = loading ? 'block' : 'none';
+    }
+
+    async function handleSubmit() {
+      clearError();
+
+      const email = document.getElementById('email-input').value.trim();
+      const name  = document.getElementById('name-input').value.trim();
+
+      if (!email) { showError('Email address is required.'); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showError('Please enter a valid email address.');
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const payload = { email };
+        if (name) payload.name = name;
+
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/waitlist`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.status === 409) {
+          // Duplicate — still show success, don't expose internals
+          showSuccess(email);
+          return;
+        }
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || 'Something went wrong. Please try again.');
+        }
+
+        showSuccess(email);
+
+      } catch (err) {
+        showError(err.message || 'Something went wrong. Please try again.');
+        setLoading(false);
+      }
+    }
+
+    function showSuccess(email) {
+      document.getElementById('form-state').style.display = 'none';
+      const success = document.getElementById('success-state');
+      success.style.display = 'flex';
+      document.getElementById('success-email').textContent = email;
+    }
+
+    // Allow Enter key to submit
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const active = document.activeElement;
+        if (active && (active.id === 'email-input' || active.id === 'name-input')) {
+          handleSubmit();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
